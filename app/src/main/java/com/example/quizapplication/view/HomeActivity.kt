@@ -17,10 +17,18 @@ class HomeActivity : AppCompatActivity() {
         setupSpinners()
 
         binding.btnStartQuiz.setOnClickListener {
+            val name = binding.etPlayerName.text.toString().trim()
+            if (name.isEmpty()) {
+                binding.tilPlayerName.error = "Name is required"
+                return@setOnClickListener
+            }
+            binding.tilPlayerName.error = null
+            
             val category = binding.spinnerCategory.selectedItem.toString()
             val difficulty = binding.spinnerDifficulty.selectedItem.toString()
             
             val intent = Intent(this, QuizActivity::class.java).apply {
+                putExtra("PLAYER_NAME", name)
                 putExtra("CATEGORY", category)
                 putExtra("DIFFICULTY", difficulty)
             }

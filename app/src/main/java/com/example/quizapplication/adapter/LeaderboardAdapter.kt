@@ -1,12 +1,11 @@
 package com.example.quizapplication.adapter
 
-import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.quizapplication.databinding.ItemScoreBinding
 import com.example.quizapplication.model.Score
-import java.util.Calendar
+
 
 class LeaderboardAdapter(private val scores: List<Score>) : RecyclerView.Adapter<LeaderboardAdapter.ScoreViewHolder>() {
 
@@ -22,11 +21,7 @@ class LeaderboardAdapter(private val scores: List<Score>) : RecyclerView.Adapter
         holder.binding.apply {
             tvPlayerName.text = score.playerName
             tvPlayerScore.text = "Score: ${score.score}"
-            
-            val calendar = Calendar.getInstance().apply {
-                timeInMillis = score.date
-            }
-            tvDate.text = DateFormat.format("dd/MM/yyyy HH:mm", calendar).toString()
+            tvDate.text = score.date // Directly using the formatted string from DB
         }
     }
 

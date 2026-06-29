@@ -6,12 +6,15 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.quizapplication.model.Question
 import com.example.quizapplication.model.Score
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class QuizDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
         private const val DATABASE_NAME = "QuizApp.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 3 // Incremented version to 3
 
         const val TABLE_QUESTIONS = "questions"
         const val COLUMN_ID = "id"
@@ -28,6 +31,8 @@ class QuizDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, 
         const val COLUMN_SCORE_ID = "id"
         const val COLUMN_PLAYER_NAME = "playerName"
         const val COLUMN_SCORE_VALUE = "score"
+        const val COLUMN_SCORE_CATEGORY = "category"
+        const val COLUMN_SCORE_DIFFICULTY = "difficulty"
         const val COLUMN_DATE = "date"
     }
 
@@ -48,7 +53,9 @@ class QuizDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, 
                 + COLUMN_SCORE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + COLUMN_PLAYER_NAME + " TEXT,"
                 + COLUMN_SCORE_VALUE + " INTEGER,"
-                + COLUMN_DATE + " INTEGER" + ")")
+                + COLUMN_SCORE_CATEGORY + " TEXT,"
+                + COLUMN_SCORE_DIFFICULTY + " TEXT,"
+                + COLUMN_DATE + " TEXT" + ")") // Changed to TEXT
         db.execSQL(createScoresTable)
 
         insertSampleQuestions(db)
@@ -176,12 +183,17 @@ class QuizDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, 
         )
     }
 
-    fun saveHighScore(playerName: String, scoreValue: Int) {
+    fun saveHighScore(playerName: String, scoreValue: Int, category: String = "General", difficulty: String = "Medium") {
         val db = writableDatabase
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val currentDate = sdf.format(Date())
+        
         val values = ContentValues().apply {
             put(COLUMN_PLAYER_NAME, playerName)
             put(COLUMN_SCORE_VALUE, scoreValue)
-            put(COLUMN_DATE, System.currentTimeMillis())
+            put(COLUMN_SCORE_CATEGORY, category)
+            put(COLUMN_SCORE_DIFFICULTY, difficulty)
+            put(COLUMN_DATE, currentDate) // Storing formatted string
         }
         db.insert(TABLE_SCORES, null, values)
     }
@@ -196,7 +208,7 @@ class QuizDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, 
                     id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SCORE_ID)),
                     playerName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PLAYER_NAME)),
                     score = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SCORE_VALUE)),
-                    date = cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_DATE))
+                    date = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DATE)) // Reading as String
                 ))
             } while (cursor.moveToNext())
         }

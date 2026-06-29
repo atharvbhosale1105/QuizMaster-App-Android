@@ -6,6 +6,7 @@ import android.widget.RadioButton
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.example.quizapplication.R
 import com.example.quizapplication.databinding.ActivityQuizBinding
 import com.example.quizapplication.viewmodel.QuizViewModel
 
@@ -20,10 +21,13 @@ class QuizActivity : AppCompatActivity() {
 
         val category = intent.getStringExtra("CATEGORY") ?: "Math"
         val difficulty = intent.getStringExtra("DIFFICULTY") ?: "Easy"
+        val playerName = intent.getStringExtra("PLAYER_NAME") ?: "Player"
+
+        binding.tvPlayerGreeting.text = "Hello, $playerName"
 
         viewModel.loadQuestions(category, difficulty)
 
-        observeViewModel()
+        observeViewModel(playerName)
 
         binding.btnNext.setOnClickListener {
             val selectedId = binding.radioGroupOptions.checkedRadioButtonId
@@ -42,7 +46,7 @@ class QuizActivity : AppCompatActivity() {
         }
     }
 
-    private fun observeViewModel() {
+    private fun observeViewModel(playerName: String) {
         viewModel.questions.observe(this) { questions ->
             if (questions.isEmpty()) {
                 Toast.makeText(this, "No questions found for this category", Toast.LENGTH_SHORT).show()
@@ -59,12 +63,12 @@ class QuizActivity : AppCompatActivity() {
                 binding.rbOption2.text = question.option2
                 binding.rbOption3.text = question.option3
                 binding.rbOption4.text = question.option4
-                binding.tvQuestionCount.text = "Question: ${index + 1}/${questions.size}"
+                binding.tvQuestionCount.text = getString(R.string.question_count_format, index + 1, questions.size)
             }
         }
 
         viewModel.timerValue.observe(this) { value ->
-            binding.tvTimer.text = "${value}s"
+            binding.tvTimer.text = getString(R.string.timer_format, value)
             binding.progressBarTimer.progress = value
         }
 
@@ -73,6 +77,7 @@ class QuizActivity : AppCompatActivity() {
                 val intent = Intent(this, ResultActivity::class.java)
                 intent.putExtra("SCORE", viewModel.score.value)
                 intent.putExtra("TOTAL", viewModel.questions.value?.size)
+                intent.putExtra("PLAYER_NAME", playerName)
                 startActivity(intent)
                 finish()
             }
